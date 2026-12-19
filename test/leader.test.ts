@@ -361,7 +361,7 @@ describe('Leader', () => {
       leader = new Leader(mockRedis as any, defaultOptions);
 
       // 第 1 次 set 是锁本身，第 2 次是 fence 初始化；后者注入失败应被忽略
-      const originalSet = mockRedis.set.bind(mockRedis);
+      const originalSet = mockRedis.set.bind(mockRedis) as (...args: any[]) => Promise<string | null>;
       let callCount = 0;
       mockRedis.set = async (...args: any[]) => {
         callCount++;
@@ -385,7 +385,7 @@ describe('Leader', () => {
 
   describe('events', () => {
     it('should emit error when redis set fails', async () => {
-      const originalSet = (...args: any[]) => mockRedis.set(args[0] as string, args[1] as string, ...args.slice(2));
+      const originalSet = mockRedis.set.bind(mockRedis) as (...args: any[]) => Promise<string | null>;
       let callCount = 0;
       mockRedis.set = async (...args: any[]) => {
         callCount++;
@@ -668,7 +668,7 @@ describe('Leader', () => {
       await leader.start();
 
       // 注入释放脚本失败：stop() 不应抛错，仍要完成 revoked 流程
-      const originalEval = mockRedis.eval.bind(mockRedis);
+      const originalEval = mockRedis.eval.bind(mockRedis) as (...args: any[]) => Promise<number>;
       mockRedis.eval = async (...args: any[]) => {
         if (String(args[0]).includes('DEL')) throw new Error('Redis eval error');
         return originalEval(...args);
@@ -712,7 +712,7 @@ describe('Leader', () => {
       (leader as any).currentBackoffDelay = 100;
 
       // 模拟一次错误
-      const originalSet = (...args: any[]) => mockRedis.set(args[0] as string, args[1] as string, ...args.slice(2));
+      const originalSet = mockRedis.set.bind(mockRedis) as (...args: any[]) => Promise<string | null>;
       let callCount = 0;
       mockRedis.set = async (...args: any[]) => {
         callCount++;
