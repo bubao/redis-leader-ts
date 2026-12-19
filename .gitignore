@@ -1,0 +1,9 @@
+node_modules/
+dist/
+coverage/
+logs/
+run/
+.idea/
+.DS_Store
+*.swp
+*.log

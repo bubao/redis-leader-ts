@@ -1,0 +1,64 @@
+{
+  "name": "redis-leader-ts",
+  "version": "0.1.0",
+  "description": "基于 Redis 的分布式 Leader 选举库（框架无关，TypeScript）",
+  "type": "module",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/esm/index.d.ts",
+        "default": "./dist/esm/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/index.d.ts",
+        "default": "./dist/commonjs/index.js"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/commonjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/commonjs/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "clean": "rimraf dist",
+    "build": "npm run clean && tsc -p tsconfig.esm.json && tsc -p tsconfig.commonjs.json && node scripts/write-cjs-marker.mjs",
+    "lint": "eslint --ext .ts src test",
+    "test": "tsx --test test/*.test.ts",
+    "ci": "npm run lint && npm run build && npm test",
+    "prepublishOnly": "npm run ci"
+  },
+  "keywords": [
+    "redis",
+    "leader-election",
+    "distributed-lock",
+    "leader",
+    "scheduler",
+    "typescript"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bubao/redis-leader-ts.git"
+  },
+  "bugs": {
+    "url": "https://github.com/bubao/redis-leader-ts/issues"
+  },
+  "homepage": "https://github.com/bubao/redis-leader-ts#readme",
+  "license": "MIT",
+  "engines": {
+    "node": ">= 18.19.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "eslint": "8",
+    "eslint-config-egg": "14",
+    "rimraf": "6",
+    "tsx": "^4.19.0",
+    "typescript": "5"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
