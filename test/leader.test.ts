@@ -518,6 +518,40 @@ describe('Leader', () => {
     });
   });
 
+  describe('command sequence: probe merged into renewal script', () => {
+    it('should decide lock loss inside the renewal script without an extra GET round-trip', async () => {
+      leader = new Leader(mockRedis as any, defaultOptions);
+      await leader.start();
+
+      // 锁已归他人：续期脚本内部的 GET 比对即可判定
+      mockRedis.overwrite('leader:test', 'other-instance-id', 10000);
+
+      const getBefore = mockRedis.getCallCount;
+      const result = await (leader as any).renewLockWithRetry();
+
+      assert.equal(result, 0);
+      // 判定「锁不在我手」没有产生第二次 Redis 往返
+      assert.equal(mockRedis.getCallCount, getBefore);
+    });
+
+    it('should probe with GET only when the renewal call itself throws', async () => {
+      leader = new Leader(mockRedis as any, { ...defaultOptions, renewRetryBaseDelay: 1 });
+      const events: string[] = [];
+      leader.on('revoked', () => events.push('revoked'));
+
+      await leader.start();
+
+      const getBefore = mockRedis.getCallCount;
+      mockRedis.evalFailCount = 10; // 续期脚本持续抛错（通信类不可靠错误）
+
+      // 只有这种不可靠错误才会触发二次探测；探测成功 -> 保留 leadership
+      const probed = await waitFor(() => mockRedis.getCallCount > getBefore, 2000);
+      assert.equal(probed, true);
+      assert.equal(events.includes('revoked'), false);
+      assert.equal(await leader.isLeader(), true);
+    });
+  });
+
   describe('leadership loss recovery', () => {
     it('should reclaim leadership quickly after renewal failure (no long vacuum)', async () => {
       // 关键回归：续期连续失败 -> 弃权重选。旧实现因旧锁未释放，
