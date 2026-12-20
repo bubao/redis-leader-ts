@@ -25,7 +25,7 @@
   "scripts": {
     "clean": "rimraf dist",
     "build": "npm run clean && tsc -p tsconfig.esm.json && tsc -p tsconfig.commonjs.json && node scripts/write-cjs-marker.mjs",
-    "lint": "eslint --ext .ts src test",
+    "lint": "oxlint src test",
     "test": "tsx --test test/*.test.ts",
     "ci": "npm run lint && npm run build && npm test",
     "prepublishOnly": "npm run ci"
@@ -52,8 +52,7 @@
   },
   "devDependencies": {
     "@types/node": "^22",
-    "eslint": "8",
-    "eslint-config-egg": "14",
+    "oxlint": "^1.98.0",
     "rimraf": "6",
     "tsx": "^4.19.0",
     "typescript": "5"
